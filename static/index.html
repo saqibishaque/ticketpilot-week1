@@ -3,553 +3,835 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>TicketPilot — Support Ticket Triage Agent (Tool Calling Demo)</title>
+  <title>TicketPilot — Support Triage Agent</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #080c14;
-      --surface: #0f1623;
-      --surface-2: #151e2f;
-      --border: #233047;
-      --text: #e6edf7;
-      --muted: #8fa3bf;
-      --accent: #38bdf8;
-      --accent-soft: rgba(56, 189, 248, 0.12);
-      --amber: #fbbf24;
-      --amber-soft: rgba(251, 191, 36, 0.12);
-      --violet: #a78bfa;
-      --violet-soft: rgba(167, 139, 250, 0.13);
-      --emerald: #34d399;
-      --emerald-soft: rgba(52, 211, 153, 0.12);
-      --rose: #fb7185;
-      --radius: 14px;
-      --mono: "JetBrains Mono", "Cascadia Code", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --bg: #f6f6f4;
+      --surface: #ffffff;
+      --surface-subtle: #fafaf9;
+      --surface-muted: #f2f2ef;
+      --border: #e4e4e0;
+      --border-strong: #d0d0ca;
+      --ink: #171717;
+      --ink-secondary: #525250;
+      --ink-muted: #7a7a75;
+
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --accent-border: #bfdbfe;
+
+      --amber: #b45309;
+      --amber-soft: #fffbeb;
+      --amber-bar: #d97706;
+
+      --indigo: #4338ca;
+      --indigo-soft: #eef2ff;
+      --indigo-bar: #4f46e5;
+
+      --green: #047857;
+      --green-soft: #ecfdf5;
+      --green-bar: #059669;
+
+      --red: #b91c1c;
+      --red-soft: #fef2f2;
+
       --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --radius: 10px;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+      --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.045), 0 1px 2px rgba(0, 0, 0, 0.03);
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     * { box-sizing: border-box; }
 
-    body {
+    html, body {
       margin: 0;
-      font-family: var(--sans);
-      background:
-        radial-gradient(circle at 12% 0%, rgba(56, 189, 248, 0.10), transparent 36%),
-        radial-gradient(circle at 88% 4%, rgba(167, 139, 250, 0.10), transparent 38%),
-        var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
+      padding: 0;
+      height: 100%;
     }
 
-    /* Header */
+    body {
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    }
+
+    /* Top navigation bar — clean Linear / Stripe Workbench feel */
     header {
+      height: 54px;
+      padding: 0 24px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 16px;
-      padding: 14px 24px;
-      border-bottom: 1px solid var(--border);
-      background: rgba(8, 12, 20, 0.85);
-      backdrop-filter: blur(12px);
-      position: sticky;
-      top: 0;
-      z-index: 20;
+      flex-shrink: 0;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .logo {
-      width: 38px;
-      height: 38px;
-      border-radius: 11px;
-      background: linear-gradient(135deg, #0ea5e9, #8b5cf6);
-      display: grid;
-      place-items: center;
-      font-weight: 800;
-      font-size: 16px;
-      color: #fff;
-      box-shadow: 0 6px 24px rgba(14, 165, 233, 0.30);
-    }
-
-    .brand h1 {
-      margin: 0;
-      font-size: 18px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-    }
-
-    .brand p {
-      margin: 2px 0 0;
-      font-size: 12px;
-      color: var(--muted);
-    }
-
-    .header-right {
+    .nav-left {
       display: flex;
       align-items: center;
       gap: 10px;
-      flex-wrap: wrap;
     }
 
-    .status-pill {
+    .brand-mark {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      background: var(--ink);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+      font-size: 14.5px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .nav-divider {
+      color: var(--border-strong);
+      font-size: 15px;
+      font-weight: 400;
+    }
+
+    .nav-subtitle {
+      font-size: 13px;
+      color: var(--ink-muted);
+      font-weight: 400;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .model-chip {
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      padding: 6px 12px;
+      padding: 4px 10px;
       border-radius: 999px;
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 500;
       border: 1px solid var(--border);
-      background: var(--surface);
+      background: var(--surface-subtle);
+      color: var(--ink-secondary);
+      font-family: var(--mono);
     }
 
-    .dot {
-      width: 8px;
-      height: 8px;
+    .model-chip .status-dot {
+      width: 7px;
+      height: 7px;
       border-radius: 50%;
+      background: var(--amber-bar);
     }
 
-    .status-pill.live {
-      border-color: rgba(52, 211, 153, 0.45);
-      color: var(--emerald);
-      background: var(--emerald-soft);
+    .model-chip.live {
+      background: var(--green-soft);
+      border-color: #a7f3d0;
+      color: var(--green);
     }
-    .status-pill.live .dot { background: var(--emerald); box-shadow: 0 0 8px var(--emerald); }
-
-    .status-pill.preview {
-      border-color: rgba(251, 191, 36, 0.45);
-      color: var(--amber);
-      background: var(--amber-soft);
+    .model-chip.live .status-dot {
+      background: var(--green-bar);
+      animation: gentlePulse 2.4s ease-in-out infinite;
     }
-    .status-pill.preview .dot { background: var(--amber); }
 
-    .badge-week {
-      padding: 6px 11px;
-      border-radius: 999px;
+    @keyframes gentlePulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+
+    .meta-tag {
       font-size: 12px;
-      font-weight: 600;
-      color: var(--accent);
-      background: var(--accent-soft);
-      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: var(--ink-muted);
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: var(--surface-muted);
+      font-weight: 500;
     }
 
-    /* Main Workspace Grid */
+    /* Main split workspace */
     main {
       flex: 1;
       display: grid;
-      grid-template-columns: minmax(360px, 1fr) minmax(420px, 1.15fr);
-      gap: 18px;
-      padding: 18px 24px 24px;
+      grid-template-columns: minmax(380px, 0.96fr) minmax(440px, 1.14fr);
+      gap: 16px;
+      padding: 16px 24px 20px;
       max-width: 1460px;
       width: 100%;
       margin: 0 auto;
+      min-height: 0;
     }
 
     @media (max-width: 980px) {
-      main { grid-template-columns: 1fr; }
+      main { grid-template-columns: 1fr; overflow-y: auto; }
+      body { height: auto; min-height: 100vh; }
     }
 
-    .card {
+    .panel {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
+      box-shadow: var(--shadow-md);
       display: flex;
       flex-direction: column;
+      min-height: 0;
       overflow: hidden;
-      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.25);
     }
 
-    .card-header {
-      padding: 14px 18px;
+    .panel-header {
+      height: 46px;
+      padding: 0 16px;
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      background: rgba(21, 30, 47, 0.65);
+      background: var(--surface);
+      flex-shrink: 0;
     }
 
-    .card-title {
-      font-size: 13px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--muted);
-    }
-
-    /* Left: Chat Panel */
-    .scenarios {
-      padding: 14px 18px 10px;
+    .panel-title {
       display: flex;
-      flex-wrap: wrap;
+      align-items: center;
       gap: 8px;
-      border-bottom: 1px solid rgba(35, 48, 71, 0.7);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink);
+      letter-spacing: -0.01em;
     }
 
-    .scenario-btn {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 7px 11px;
-      border-radius: 10px;
+    .ticket-id {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+      background: var(--surface-muted);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-weight: 500;
+    }
+
+    .panel-caption {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+
+    /* Left: Support Inbox Thread */
+    .quick-prompts {
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-subtle);
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .quick-label {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      margin-right: 2px;
+    }
+
+    .chip-btn {
+      font-family: var(--sans);
       font-size: 12px;
       font-weight: 500;
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-secondary);
       cursor: pointer;
-      transition: all 0.16s ease;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
+      transition: all 0.16s var(--ease);
+      box-shadow: var(--shadow-sm);
     }
 
-    .scenario-btn:hover {
-      border-color: var(--accent);
-      background: var(--accent-soft);
+    .chip-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--ink);
+      background: #fff;
       transform: translateY(-1px);
     }
 
-    .scenario-btn .tag {
-      font-size: 10px;
-      padding: 2px 6px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.07);
-      color: var(--muted);
-      font-weight: 600;
+    .chip-btn:active {
+      transform: translateY(0);
     }
 
-    .chat-log {
+    .chip-btn.active {
+      border-color: var(--ink);
+      color: var(--ink);
+      background: var(--surface-muted);
+    }
+
+    .thread {
       flex: 1;
-      min-height: 410px;
-      max-height: 58vh;
       overflow-y: auto;
-      padding: 18px;
+      padding: 16px;
       display: flex;
       flex-direction: column;
       gap: 14px;
+      background: var(--surface);
     }
 
-    .msg {
-      max-width: 92%;
-      padding: 12px 15px;
-      border-radius: 14px;
-      font-size: 14px;
-      line-height: 1.55;
-      animation: fadeIn 0.2s ease;
+    .message-row {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      animation: enterUp 0.28s var(--ease) both;
     }
 
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
+    @keyframes enterUp {
+      from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
-    .msg.user {
-      align-self: flex-end;
-      background: linear-gradient(135deg, #0284c7, #2563eb);
-      color: #fff;
-      border-bottom-right-radius: 4px;
-    }
-
-    .msg.agent {
-      align-self: flex-start;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-bottom-left-radius: 4px;
-    }
-
-    .msg.agent.error {
-      border-color: rgba(251, 113, 133, 0.5);
-      color: var(--rose);
-    }
-
-    .msg-meta {
+    .avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      display: grid;
+      place-items: center;
       font-size: 11px;
-      color: var(--muted);
-      margin-bottom: 5px;
+      font-weight: 600;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .avatar.customer {
+      background: var(--surface-muted);
+      color: var(--ink-secondary);
+      border: 1px solid var(--border);
+    }
+
+    .avatar.agent {
+      background: var(--ink);
+      color: #fff;
+    }
+
+    .message-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .message-head {
       display: flex;
       align-items: center;
       gap: 8px;
+      margin-bottom: 4px;
+      flex-wrap: wrap;
     }
 
-    .msg-meta .pill {
-      padding: 1px 7px;
-      border-radius: 999px;
-      font-size: 10px;
+    .sender {
+      font-size: 12.5px;
       font-weight: 600;
-      background: var(--emerald-soft);
-      color: var(--emerald);
+      color: var(--ink);
     }
 
-    .msg-meta .pill.preview {
+    .meta-time {
+      font-size: 11px;
+      color: var(--ink-muted);
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .inline-badge {
+      font-size: 10.5px;
+      font-weight: 500;
+      padding: 1px 6px;
+      border-radius: 4px;
+      border: 1px solid transparent;
+    }
+
+    .inline-badge.tool {
+      background: var(--indigo-soft);
+      color: var(--indigo);
+      border-color: #c7d2fe;
+      font-family: var(--mono);
+    }
+
+    .inline-badge.notfound {
       background: var(--amber-soft);
       color: var(--amber);
+      border-color: #fde68a;
     }
 
-    .msg code {
+    .message-content {
+      font-size: 13.5px;
+      line-height: 1.58;
+      color: var(--ink-secondary);
+    }
+
+    .message-content strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .message-content code {
       font-family: var(--mono);
-      background: rgba(255, 255, 255, 0.08);
+      font-size: 12px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
       padding: 1px 5px;
-      border-radius: 5px;
+      border-radius: 4px;
+      color: var(--ink);
+    }
+
+    .message-content.user-bubble {
+      color: var(--ink);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 12px;
+      display: inline-block;
+      max-width: 100%;
+    }
+
+    .message-content.error-box {
+      color: var(--red);
+      background: var(--red-soft);
+      border: 1px solid #fecaca;
+      border-radius: 8px;
+      padding: 9px 12px;
+    }
+
+    /* Animated typing/thinking indicator */
+    .thinking-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      padding: 6px 0;
       font-size: 12.5px;
+      color: var(--ink-muted);
+      animation: enterUp 0.2s var(--ease);
+    }
+
+    .spinner {
+      width: 14px;
+      height: 14px;
+      border: 2px solid var(--border);
+      border-top-color: var(--ink);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
     }
 
     .composer {
-      padding: 14px 18px;
+      padding: 12px 14px;
       border-top: 1px solid var(--border);
+      background: var(--surface-subtle);
       display: flex;
-      gap: 10px;
-      background: rgba(15, 22, 35, 0.95);
+      gap: 8px;
+      flex-shrink: 0;
     }
 
     .composer input {
       flex: 1;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 11px 14px;
-      border-radius: 10px;
-      font-size: 14px;
-      outline: none;
+      height: 38px;
+      padding: 0 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--ink);
       font-family: var(--sans);
+      font-size: 13.5px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
 
     .composer input:focus {
       border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.14);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .composer input::placeholder {
+      color: var(--ink-muted);
     }
 
     .send-btn {
-      background: linear-gradient(135deg, #0ea5e9, #6366f1);
-      border: none;
+      height: 38px;
+      padding: 0 16px;
+      border: 1px solid var(--ink);
+      border-radius: 8px;
+      background: var(--ink);
       color: #fff;
-      font-weight: 600;
-      font-size: 14px;
-      padding: 0 20px;
-      border-radius: 10px;
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 500;
       cursor: pointer;
-      transition: opacity 0.15s ease, transform 0.15s ease;
+      transition: background 0.15s ease, transform 0.15s ease;
     }
 
-    .send-btn:hover:not(:disabled) { transform: translateY(-1px); opacity: 0.95; }
-    .send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .send-btn:hover:not(:disabled) {
+      background: #2b2b2b;
+      transform: translateY(-1px);
+    }
 
-    /* Right: Inspector Panel */
+    .send-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Right: Developer Trace Inspector (Stripe Workbench Light) */
     .tabs {
       display: flex;
-      gap: 6px;
+      gap: 2px;
+      background: var(--surface-muted);
+      padding: 3px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
     }
 
     .tab-btn {
+      border: none;
       background: transparent;
-      border: 1px solid transparent;
-      color: var(--muted);
+      color: var(--ink-secondary);
+      font-family: var(--sans);
       font-size: 12px;
-      font-weight: 600;
-      padding: 6px 11px;
-      border-radius: 8px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 5px;
       cursor: pointer;
+      transition: all 0.16s var(--ease);
     }
 
     .tab-btn.active {
-      color: var(--text);
-      background: var(--surface-2);
-      border-color: var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
     }
 
-    .pipeline {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
+    /* Clean horizontal stepper */
+    .stepper {
+      display: flex;
+      align-items: center;
       gap: 8px;
-      padding: 14px 18px;
-      border-bottom: 1px solid rgba(35, 48, 71, 0.7);
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-subtle);
+      flex-shrink: 0;
+      overflow-x: auto;
     }
 
-    .pipe-step {
-      padding: 8px 10px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      font-size: 11px;
+    .step-node {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      white-space: nowrap;
+      transition: all 0.25s var(--ease);
+    }
+
+    .step-num {
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: var(--surface-muted);
+      color: var(--ink-muted);
+      display: grid;
+      place-items: center;
+      font-size: 10px;
       font-weight: 600;
-      color: var(--muted);
-      text-align: center;
-      transition: all 0.2s ease;
+      font-family: var(--mono);
     }
 
-    .pipe-step.done-blue { border-color: rgba(56, 189, 248, 0.55); color: var(--accent); background: var(--accent-soft); }
-    .pipe-step.done-amber { border-color: rgba(251, 191, 36, 0.55); color: var(--amber); background: var(--amber-soft); }
-    .pipe-step.done-violet { border-color: rgba(167, 139, 250, 0.55); color: var(--violet); background: var(--violet-soft); }
-    .pipe-step.done-emerald { border-color: rgba(52, 211, 153, 0.55); color: var(--emerald); background: var(--emerald-soft); }
+    .step-arrow {
+      color: var(--border-strong);
+      font-size: 12px;
+    }
 
-    .inspector-body {
-      padding: 12px 16px;
+    .step-node.active-amber { color: var(--amber); background: var(--amber-soft); border-color: #fde68a; }
+    .step-node.active-amber .step-num { background: var(--amber-bar); color: #fff; }
+
+    .step-node.active-indigo { color: var(--indigo); background: var(--indigo-soft); border-color: #c7d2fe; }
+    .step-node.active-indigo .step-num { background: var(--indigo-bar); color: #fff; }
+
+    .step-node.active-green { color: var(--green); background: var(--green-soft); border-color: #a7f3d0; }
+    .step-node.active-green .step-num { background: var(--green-bar); color: #fff; }
+
+    .step-node.active-blue { color: var(--accent); background: var(--accent-soft); border-color: var(--accent-border); }
+    .step-node.active-blue .step-num { background: var(--accent); color: #fff; }
+
+    .inspector-scroll {
+      flex: 1;
       overflow-y: auto;
-      max-height: 76vh;
+      padding: 14px 16px;
       display: flex;
       flex-direction: column;
       gap: 10px;
+      background: var(--surface-subtle);
     }
 
     .trace-card {
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-left: 3px solid var(--border-strong);
+      border-radius: 8px;
       overflow: hidden;
-      background: var(--surface-2);
+      box-shadow: var(--shadow-sm);
+      animation: cardReveal 0.34s var(--ease) both;
     }
 
-    .trace-card.amber { border-color: rgba(251, 191, 36, 0.40); }
-    .trace-card.violet { border-color: rgba(167, 139, 250, 0.40); }
-    .trace-card.emerald { border-color: rgba(52, 211, 153, 0.40); }
+    @keyframes cardReveal {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .trace-card.amber { border-left-color: var(--amber-bar); }
+    .trace-card.indigo { border-left-color: var(--indigo-bar); }
+    .trace-card.green { border-left-color: var(--green-bar); }
+    .trace-card.blue { border-left-color: var(--accent); }
 
     .trace-head {
-      padding: 9px 13px;
-      font-size: 12px;
-      font-weight: 700;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface);
     }
 
-    .trace-card.amber .trace-head { background: var(--amber-soft); color: var(--amber); }
-    .trace-card.violet .trace-head { background: var(--violet-soft); color: var(--violet); }
-    .trace-card.emerald .trace-head { background: var(--emerald-soft); color: var(--emerald); }
+    .trace-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .trace-kind {
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    .trace-card.amber .trace-kind { background: var(--amber-soft); color: var(--amber); }
+    .trace-card.indigo .trace-kind { background: var(--indigo-soft); color: var(--indigo); }
+    .trace-card.green .trace-kind { background: var(--green-soft); color: var(--green); }
+    .trace-card.blue .trace-kind { background: var(--accent-soft); color: var(--accent); }
+
+    .trace-meta {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
 
     pre {
       margin: 0;
-      padding: 10px 13px;
+      padding: 10px 12px;
       font-family: var(--mono);
-      font-size: 11.2px;
-      line-height: 1.42;
-      color: #d7e3f5;
+      font-size: 11.4px;
+      line-height: 1.48;
+      color: #262626;
+      background: #fcfcfb;
       overflow-x: auto;
       white-space: pre-wrap;
       word-break: break-word;
     }
 
+    /* Clean light-mode JSON syntax colors (Postman / Stripe Docs inspired) */
+    .json-key { color: #0f4c81; font-weight: 500; }
+    .json-str { color: #065f46; }
+    .json-num { color: #b45309; }
+    .json-bool { color: #6d28d9; font-weight: 500; }
+    .json-null { color: #737373; font-style: italic; }
+
+    .final-answer-preview {
+      padding: 11px 13px;
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--ink);
+      background: #fcfcfb;
+    }
+
+    .final-answer-preview code {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      padding: 1px 4px;
+      border-radius: 4px;
+    }
+
     .empty-state {
+      padding: 52px 28px;
       text-align: center;
-      padding: 46px 24px;
-      color: var(--muted);
-      font-size: 13.5px;
+      color: var(--ink-muted);
+      font-size: 13px;
       line-height: 1.6;
     }
 
-    .empty-state strong { color: var(--text); }
+    .empty-state strong {
+      display: block;
+      font-size: 14px;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
 
-    .db-table {
+    /* Tables for Mock DB tab */
+    .section-heading {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+      margin: 4px 0 6px;
+    }
+
+    .data-table {
       width: 100%;
       border-collapse: collapse;
       font-size: 12px;
+      background: var(--surface);
     }
 
-    .db-table th, .db-table td {
-      padding: 8px 10px;
+    .data-table th, .data-table td {
+      padding: 8px 11px;
       text-align: left;
-      border-bottom: 1px solid rgba(35, 48, 71, 0.7);
+      border-bottom: 1px solid var(--border);
     }
 
-    .db-table th {
-      color: var(--muted);
-      font-weight: 600;
-      text-transform: uppercase;
+    .data-table th {
       font-size: 10.5px;
-      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      font-weight: 600;
+      background: var(--surface-subtle);
     }
 
-    .status-chip {
+    .data-table tr:last-child td { border-bottom: none; }
+
+    .status-pill {
       display: inline-block;
-      padding: 2px 8px;
+      padding: 2px 7px;
       border-radius: 999px;
       font-size: 11px;
-      font-weight: 600;
-      background: rgba(255, 255, 255, 0.07);
+      font-weight: 500;
     }
-
-    .status-chip.delivered { background: var(--emerald-soft); color: var(--emerald); }
-    .status-chip.delayed { background: var(--amber-soft); color: var(--amber); }
-    .status-chip.cancelled { background: rgba(251, 113, 133, 0.14); color: var(--rose); }
-    .status-chip.transit { background: var(--accent-soft); color: var(--accent); }
-
-    .section-label {
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--muted);
-      font-weight: 700;
-      margin: 4px 0 6px;
-    }
+    .status-pill.delivered { background: var(--green-soft); color: var(--green); }
+    .status-pill.delayed { background: var(--amber-soft); color: var(--amber); }
+    .status-pill.cancelled { background: var(--red-soft); color: var(--red); }
+    .status-pill.transit { background: var(--accent-soft); color: var(--accent); }
 
     .hidden { display: none !important; }
   </style>
 </head>
 <body>
   <header>
-    <div class="brand">
-      <div class="logo">TP</div>
-      <div>
-        <h1>TicketPilot</h1>
-        <p>Support Ticket Triage Agent · End-to-End LLM Tool Calling</p>
+    <div class="nav-left">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 7h16M4 12h10M4 17h7" />
+          <circle cx="18" cy="15" r="3" />
+        </svg>
       </div>
+      <span class="brand-name">TicketPilot</span>
+      <span class="nav-divider">/</span>
+      <span class="nav-subtitle">Support Ticket Triage Agent</span>
     </div>
-    <div class="header-right">
-      <span class="badge-week">SkillMe · Week 1 Milestone</span>
-      <span id="providerStatus" class="status-pill preview">
-        <span class="dot"></span>
-        <span>Checking provider…</span>
+    <div class="nav-right">
+      <span class="meta-tag">Week 1 · Tool Calling</span>
+      <span id="providerStatus" class="model-chip">
+        <span class="status-dot"></span>
+        <span>connecting…</span>
       </span>
     </div>
   </header>
 
   <main>
-    <!-- Left: Interactive Support Agent -->
-    <section class="card">
-      <div class="card-header">
-        <span class="card-title">Support Triage Chat</span>
-        <span style="font-size: 11.5px; color: var(--muted);">Click a scenario or type any ticket</span>
+    <!-- Left Column: Realistic Support Inbox Thread -->
+    <section class="panel">
+      <div class="panel-header">
+        <div class="panel-title">
+          <span>Support Thread</span>
+          <span class="ticket-id">#TP-4821</span>
+        </div>
+        <span class="panel-caption">Try a sample ticket or type your own</span>
       </div>
 
-      <div id="scenarioBar" class="scenarios"></div>
+      <div id="scenarioBar" class="quick-prompts">
+        <span class="quick-label">Quick test:</span>
+      </div>
 
-      <div id="chatLog" class="chat-log">
-        <div class="msg agent">
-          <div class="msg-meta"><strong>TicketPilot</strong> · Ready</div>
-          Ask me to check an order status (e.g., <code>A123</code>, <code>D204</code>, or an unknown order like <code>Z999</code>) or look up a customer by email (e.g., <code>priya.sharma@example.com</code>) to watch the tool-calling loop live on the right →
+      <div id="chatLog" class="thread">
+        <div class="message-row">
+          <div class="avatar agent">TP</div>
+          <div class="message-body">
+            <div class="message-head">
+              <span class="sender">TicketPilot</span>
+              <span class="meta-time">ready</span>
+            </div>
+            <div class="message-content">
+              Ask about an order ID like <code>A123</code>, an unknown ID like <code>Z999</code>, or a customer email like <code>priya.sharma@example.com</code>. The inspector on the right shows the exact tool-call payload and Python execution result.
+            </div>
+          </div>
         </div>
       </div>
 
       <form id="chatForm" class="composer">
-        <input id="chatInput" type="text" placeholder="What's the status of order A123?" autocomplete="off" />
+        <input id="chatInput" type="text" placeholder="Ask about an order ID or customer email..." autocomplete="off" />
         <button id="sendBtn" class="send-btn" type="submit">Send</button>
       </form>
     </section>
 
-    <!-- Right: Tool-Calling Execution Inspector -->
-    <section class="card">
-      <div class="card-header">
-        <span class="card-title">Under the Hood · Agent Inspector</span>
+    <!-- Right Column: Developer Execution Inspector -->
+    <section class="panel">
+      <div class="panel-header">
+        <div class="panel-title">Execution Inspector</div>
         <div class="tabs">
-          <button class="tab-btn active" data-tab="trace">Live Trace</button>
-          <button class="tab-btn" data-tab="schemas">Tool Schemas</button>
+          <button class="tab-btn active" data-tab="trace">Trace</button>
+          <button class="tab-btn" data-tab="schemas">Schemas</button>
           <button class="tab-btn" data-tab="db">Mock DB</button>
         </div>
       </div>
 
-      <div class="pipeline" id="pipeline">
-        <div class="pipe-step" id="p1">1. Prompt + Schemas</div>
-        <div class="pipe-step" id="p2">2. LLM Tool Call</div>
-        <div class="pipe-step" id="p3">3. Python Execution</div>
-        <div class="pipe-step" id="p4">4. Final Answer</div>
+      <div class="stepper" id="stepper">
+        <div class="step-node" id="s1"><span class="step-num">1</span>Prompt + Schemas</div>
+        <span class="step-arrow">→</span>
+        <div class="step-node" id="s2"><span class="step-num">2</span>LLM Tool Call</div>
+        <span class="step-arrow">→</span>
+        <div class="step-node" id="s3"><span class="step-num">3</span>Python Function</div>
+        <span class="step-arrow">→</span>
+        <div class="step-node" id="s4"><span class="step-num">4</span>Grounded Reply</div>
       </div>
 
-      <div class="inspector-body">
+      <div class="inspector-scroll">
         <div id="tab-trace">
           <div class="empty-state">
-            <strong>No tool-calling trace yet.</strong><br />
-            Send a message or click one of the showcase scenarios on the left.<br />
-            You'll see the <strong>raw LLM tool-call JSON</strong>, the <strong>Python function output</strong>, and the <strong>tool-grounded final answer</strong>.
+            <strong>No execution trace yet</strong>
+            Select one of the sample tickets on the left to inspect how the model selects a Python function, reads its return value, and composes a grounded response.
           </div>
         </div>
 
@@ -580,88 +862,150 @@
 
     function formatRichText(text) {
       return escapeHtml(text)
-        .replace(/^\* /gm, "• ")
+        .replace(/^(\s*)\* /gm, "$1• ")
         .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
         .replace(/`([^`]+)`/g, "<code>$1</code>")
         .replace(/\n/g, "<br>");
     }
 
-    function setPipelineState(hasToolCall, hasFinal) {
-      document.getElementById("p1").className = "pipe-step done-blue";
-      document.getElementById("p2").className = hasToolCall ? "pipe-step done-amber" : "pipe-step";
-      document.getElementById("p3").className = hasToolCall ? "pipe-step done-violet" : "pipe-step";
-      document.getElementById("p4").className = hasFinal ? "pipe-step done-emerald" : "pipe-step";
-    }
-
-    function appendMessage(role, content, metaLabel = "", pill = null, isError = false) {
-      const el = document.createElement("div");
-      el.className = `msg ${role}${isError ? " error" : ""}`;
-      if (role === "agent") {
-        const pillHtml = pill
-          ? `<span class="pill${pill.preview ? " preview" : ""}">${escapeHtml(pill.text)}</span>`
-          : "";
-        el.innerHTML = `<div class="msg-meta"><strong>TicketPilot</strong>${metaLabel ? ` · ${escapeHtml(metaLabel)}` : ""} ${pillHtml}</div>${formatRichText(content)}`;
-      } else {
-        el.textContent = content;
-      }
-      chatLog.appendChild(el);
-      chatLog.scrollTop = chatLog.scrollHeight;
-    }
-
-    function formatJsonCompact(obj) {
-      const cleaned = (obj && typeof obj === "object" && obj.candidates)
-        ? { candidates: obj.candidates }
-        : (obj && typeof obj === "object" && obj.choices)
-          ? { id: obj.id, model: obj.model, choices: obj.choices }
-          : obj;
-      return JSON.stringify(cleaned, (key, value) => {
+    function syntaxHighlightJson(obj) {
+      const json = JSON.stringify(obj, (key, value) => {
         if (key === "thought_signature" && typeof value === "string") {
-          return value.slice(0, 18) + "…";
+          return value.slice(0, 14) + "...";
         }
         if (typeof value === "string" && value.length > 95) {
-          return value.slice(0, 82) + "…";
+          return value.slice(0, 82) + "...";
         }
         return value;
       }, 2);
+      // Escape only &, <, >, " (keep apostrophes readable so highlighter doesn't split &#39;)
+      const escaped = String(json)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+      return escaped.replace(
+        /(&quot;(?:\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\&])*&quot;(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+-]?\d+)?)/g,
+        (match) => {
+          let cls = "json-num";
+          if (/^&quot;/.test(match)) {
+            cls = /:$/.test(match) ? "json-key" : "json-str";
+          } else if (/true|false/.test(match)) {
+            cls = "json-bool";
+          } else if (/null/.test(match)) {
+            cls = "json-null";
+          }
+          return `<span class="${cls}">${match}</span>`;
+        }
+      );
+    }
+
+    function cleanRawResponse(obj) {
+      if (obj && typeof obj === "object" && obj.candidates) {
+        return { candidates: obj.candidates };
+      }
+      if (obj && typeof obj === "object" && obj.choices) {
+        return { id: obj.id, model: obj.model, choices: obj.choices };
+      }
+      return obj;
+    }
+
+    function setStepper(hasTool, hasFinal) {
+      document.getElementById("s1").className = "step-node active-blue";
+      document.getElementById("s2").className = hasTool ? "step-node active-amber" : "step-node";
+      document.getElementById("s3").className = hasTool ? "step-node active-indigo" : "step-node";
+      document.getElementById("s4").className = hasFinal ? "step-node active-green" : "step-node";
+    }
+
+    function appendUserMessage(text) {
+      const row = document.createElement("div");
+      row.className = "message-row";
+      row.innerHTML = `
+        <div class="avatar customer">You</div>
+        <div class="message-body">
+          <div class="message-head">
+            <span class="sender">Customer</span>
+            <span class="meta-time">just now</span>
+          </div>
+          <div class="message-content user-bubble">${escapeHtml(text)}</div>
+        </div>
+      `;
+      chatLog.appendChild(row);
+      chatLog.scrollTop = chatLog.scrollHeight;
+    }
+
+    function appendAgentMessage(text, metaText, badges = [], isError = false) {
+      const row = document.createElement("div");
+      row.className = "message-row";
+      const badgeHtml = badges
+        .map(b => `<span class="inline-badge ${b.cls}">${escapeHtml(b.label)}</span>`)
+        .join("");
+      row.innerHTML = `
+        <div class="avatar agent">TP</div>
+        <div class="message-body">
+          <div class="message-head">
+            <span class="sender">TicketPilot</span>
+            <span class="meta-time">${escapeHtml(metaText)}</span>
+            ${badgeHtml}
+          </div>
+          <div class="message-content${isError ? " error-box" : ""}">${formatRichText(text)}</div>
+        </div>
+      `;
+      chatLog.appendChild(row);
+      chatLog.scrollTop = chatLog.scrollHeight;
     }
 
     function renderTrace(result) {
       const container = document.getElementById("tab-trace");
       const hasTool = result.steps.some(s => s.type === "tool_call");
       const hasFinal = result.steps.some(s => s.type === "final_answer");
-      setPipelineState(hasTool, hasFinal);
+      setStepper(hasTool, hasFinal);
 
       let html = "";
+      let delayIdx = 0;
+
       for (const step of result.steps) {
         if (step.type === "tool_call") {
+          const d1 = (delayIdx++ * 70);
           html += `
-            <div class="trace-card amber">
+            <div class="trace-card amber" style="animation-delay:${d1}ms">
               <div class="trace-head">
-                <span>Step ${step.step} · Raw LLM Tool-Call Response</span>
-                <span>${step.latency_ms} ms</span>
+                <div class="trace-label">
+                  <span class="trace-kind">LLM Decision</span>
+                  <span>Step ${step.step} · Raw function_call</span>
+                </div>
+                <span class="trace-meta">${step.latency_ms} ms</span>
               </div>
-              <pre>${escapeHtml(formatJsonCompact(step.raw_response))}</pre>
+              <pre>${syntaxHighlightJson(cleanRawResponse(step.raw_response))}</pre>
             </div>
           `;
           for (const call of step.calls) {
+            const d2 = (delayIdx++ * 70);
             html += `
-              <div class="trace-card violet">
+              <div class="trace-card indigo" style="animation-delay:${d2}ms">
                 <div class="trace-head">
-                  <span>Python Execution · ${escapeHtml(call.name)}(${escapeHtml(JSON.stringify(call.arguments))})</span>
-                  <span>function_response</span>
+                  <div class="trace-label">
+                    <span class="trace-kind">Python Tool</span>
+                    <span style="font-family:var(--mono);font-size:11.5px;">${escapeHtml(call.name)}(${escapeHtml(JSON.stringify(call.arguments))})</span>
+                  </div>
+                  <span class="trace-meta">function_response</span>
                 </div>
-                <pre>${escapeHtml(JSON.stringify(call.result, null, 2))}</pre>
+                <pre>${syntaxHighlightJson(call.result)}</pre>
               </div>
             `;
           }
         } else if (step.type === "final_answer") {
+          const d3 = (delayIdx++ * 70);
           html += `
-            <div class="trace-card emerald">
+            <div class="trace-card green" style="animation-delay:${d3}ms">
               <div class="trace-head">
-                <span>Step ${step.step} · Final Tool-Grounded Response</span>
-                <span>${step.latency_ms} ms · total ${result.total_latency_ms} ms</span>
+                <div class="trace-label">
+                  <span class="trace-kind">Final Reply</span>
+                  <span>Step ${step.step} · Grounded answer</span>
+                </div>
+                <span class="trace-meta">${step.latency_ms} ms · total ${result.total_latency_ms} ms</span>
               </div>
-              <pre style="font-family: var(--sans); font-size: 13px; color: var(--text);">${formatRichText(result.final_answer)}</pre>
+              <div class="final-answer-preview">${formatRichText(result.final_answer)}</div>
             </div>
           `;
         }
@@ -673,17 +1017,20 @@
     function renderSchemas() {
       const container = document.getElementById("tab-schemas");
       container.innerHTML = meta.schemas.map(schema => `
-        <div class="trace-card">
-          <div class="trace-head" style="background: var(--accent-soft); color: var(--accent);">
-            <span>${escapeHtml(schema.name)}</span>
-            <span>JSON Tool Schema</span>
+        <div class="trace-card blue" style="margin-bottom:10px;">
+          <div class="trace-head">
+            <div class="trace-label">
+              <span class="trace-kind">Schema</span>
+              <span style="font-family:var(--mono);font-size:11.5px;">${escapeHtml(schema.name)}</span>
+            </div>
+            <span class="trace-meta">JSON Schema</span>
           </div>
-          <pre>${escapeHtml(JSON.stringify(schema, null, 2))}</pre>
+          <pre>${syntaxHighlightJson(schema)}</pre>
         </div>
       `).join("");
     }
 
-    function statusChipClass(status) {
+    function statusPillClass(status) {
       const s = String(status).toLowerCase();
       if (s.includes("delivered")) return "delivered";
       if (s.includes("delayed")) return "delayed";
@@ -695,31 +1042,31 @@
       const container = document.getElementById("tab-db");
       const orderRows = meta.orders.map(o => `
         <tr>
-          <td><code>${escapeHtml(o.order_id)}</code></td>
+          <td><code style="font-family:var(--mono);font-size:11.5px;">${escapeHtml(o.order_id)}</code></td>
           <td>${escapeHtml(o.item)}</td>
-          <td><span class="status-chip ${statusChipClass(o.status)}">${escapeHtml(o.status)}</span></td>
-          <td>${escapeHtml(o.eta || "—")}</td>
+          <td><span class="status-pill ${statusPillClass(o.status)}">${escapeHtml(o.status)}</span></td>
+          <td style="font-family:var(--mono);font-size:11.5px;color:var(--ink-muted);">${escapeHtml(o.eta || "—")}</td>
         </tr>
       `).join("");
       const custRows = meta.customers.map(c => `
         <tr>
-          <td><strong>${escapeHtml(c.name)}</strong><br><span style="color:var(--muted)">${escapeHtml(c.email)}</span></td>
+          <td><strong>${escapeHtml(c.name)}</strong><br><span style="color:var(--ink-muted);font-size:11.5px;">${escapeHtml(c.email)}</span></td>
           <td>${escapeHtml(c.tier)}</td>
-          <td>${c.order_ids.map(id => `<code>${escapeHtml(id)}</code>`).join(" ")}</td>
+          <td>${c.order_ids.map(id => `<code style="font-family:var(--mono);font-size:11px;background:var(--surface-muted);padding:1px 5px;border-radius:4px;margin-right:3px;">${escapeHtml(id)}</code>`).join("")}</td>
         </tr>
       `).join("");
 
       container.innerHTML = `
-        <div class="section-label">Orders (${meta.orders.length})</div>
-        <div class="trace-card">
-          <table class="db-table">
+        <div class="section-heading">Orders (${meta.orders.length})</div>
+        <div class="trace-card" style="margin-bottom:12px;">
+          <table class="data-table">
             <thead><tr><th>ID</th><th>Item</th><th>Status</th><th>ETA</th></tr></thead>
             <tbody>${orderRows}</tbody>
           </table>
         </div>
-        <div class="section-label" style="margin-top: 8px;">Customers (${meta.customers.length})</div>
+        <div class="section-heading">Customers (${meta.customers.length})</div>
         <div class="trace-card">
-          <table class="db-table">
+          <table class="data-table">
             <thead><tr><th>Customer</th><th>Tier</th><th>Orders</th></tr></thead>
             <tbody>${custRows}</tbody>
           </table>
@@ -740,13 +1087,22 @@
       btn.addEventListener("click", () => activateTab(btn.dataset.tab));
     });
 
-    async function sendQuery(message) {
+    async function sendQuery(message, activeBtn = null) {
       const clean = message.trim();
       if (!clean) return;
-      appendMessage("user", clean);
+
+      document.querySelectorAll(".chip-btn").forEach(b => b.classList.remove("active"));
+      if (activeBtn) activeBtn.classList.add("active");
+
+      appendUserMessage(clean);
       chatInput.value = "";
       sendBtn.disabled = true;
-      sendBtn.textContent = "…";
+
+      const thinking = document.createElement("div");
+      thinking.className = "thinking-row";
+      thinking.innerHTML = `<span class="spinner"></span><span>Routing through model &amp; tools…</span>`;
+      chatLog.appendChild(thinking);
+      chatLog.scrollTop = chatLog.scrollHeight;
 
       try {
         const res = await fetch("/api/chat", {
@@ -758,24 +1114,33 @@
           }),
         });
         const data = await res.json();
-        if (!res.ok) {
-          throw new Error(data.error || "Request failed");
+        if (!res.ok) throw new Error(data.error || "Request failed");
+
+        thinking.remove();
+
+        const calledNames = [];
+        let hasNotFound = false;
+        for (const step of data.steps) {
+          for (const c of (step.calls || [])) {
+            calledNames.push(c.name);
+            if (c.result && c.result.found === false) hasNotFound = true;
+          }
         }
-        const toolCount = data.steps.reduce((acc, s) => acc + (s.calls ? s.calls.length : 0), 0);
-        appendMessage(
-          "agent",
+        const uniqueTools = [...new Set(calledNames)];
+        const badges = uniqueTools.map(name => ({ label: name + "()", cls: "tool" }));
+        if (hasNotFound) badges.push({ label: "not found", cls: "notfound" });
+
+        appendAgentMessage(
           data.final_answer,
-          `${data.provider} · ${toolCount} tool call${toolCount === 1 ? "" : "s"} · ${data.total_latency_ms} ms`,
-          data.mode === "live"
-            ? { text: "LIVE LLM", preview: false }
-            : { text: "PREVIEW MODE", preview: true }
+          `${data.total_latency_ms} ms · ${calledNames.length} call${calledNames.length === 1 ? "" : "s"}`,
+          badges
         );
         renderTrace(data);
       } catch (err) {
-        appendMessage("agent", err.message, "Error", null, true);
+        thinking.remove();
+        appendAgentMessage(err.message, "error", [], true);
       } finally {
         sendBtn.disabled = false;
-        sendBtn.textContent = "Send";
         chatInput.focus();
       }
     }
@@ -790,25 +1155,30 @@
       meta = await res.json();
 
       if (meta.status.live_ready) {
-        providerStatus.className = "status-pill live";
-        providerStatus.innerHTML = `<span class="dot"></span><span>LIVE · ${escapeHtml(meta.status.active_provider)} (${escapeHtml(meta.status.active_model)})</span>`;
+        providerStatus.className = "model-chip live";
+        providerStatus.innerHTML = `<span class="status-dot"></span><span>${escapeHtml(meta.status.active_model)} · live</span>`;
       } else {
-        providerStatus.className = "status-pill preview";
-        providerStatus.innerHTML = `<span class="dot"></span><span>Preview Mode · Add .env key for Live LLM</span>`;
+        providerStatus.className = "model-chip";
+        providerStatus.innerHTML = `<span class="status-dot"></span><span>preview mode</span>`;
       }
 
-      const extraScenario = {
-        id: "delayed-order",
-        title: "Delayed Order D204",
-        badge: "Edge Case",
-        query: "Why is order D204 delayed?",
+      const shortLabels = {
+        "known-order": "Order A123",
+        "unknown-order": "Unknown Z999",
+        "multi-tool-chain": "Chain: Priya's Orders",
       };
-      [...meta.scenarios, extraScenario].forEach(sc => {
+
+      const buttons = [
+        ...meta.scenarios.map(s => ({ label: shortLabels[s.id] || s.title, query: s.query })),
+        { label: "Delayed D204", query: "Why is order D204 delayed?" },
+      ];
+
+      buttons.forEach(item => {
         const btn = document.createElement("button");
-        btn.className = "scenario-btn";
+        btn.className = "chip-btn";
         btn.type = "button";
-        btn.innerHTML = `${escapeHtml(sc.title)} <span class="tag">${escapeHtml(sc.badge)}</span>`;
-        btn.addEventListener("click", () => sendQuery(sc.query));
+        btn.textContent = item.label;
+        btn.addEventListener("click", () => sendQuery(item.query, btn));
         scenarioBar.appendChild(btn);
       });
 
