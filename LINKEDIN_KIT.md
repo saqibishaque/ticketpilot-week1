@@ -25,7 +25,7 @@ To make it easy to inspect, I built both a Rich CLI trace and a lightweight web 
 Bonus stretch goal: it chains two tools automatically to resolve customer email → order IDs → live shipping status, and honestly reports "not found" on unknown IDs like Z999 instead of hallucinating.
 
 Here's a quick demo of it running 👇
-Code on GitHub: <YOUR-GITHUB-REPO-URL>
+Code on GitHub: https://github.com/saqibishaque/ticketpilot-week1
 
 We're hiring tech interns. Apply for the remote AI engineer internship at SkillMe: https://www.skill-me-intern.in/internships/ai-engineer?utm_source=linkedin&utm_medium=student_post&utm_campaign=week1&utm_content=ai-engineer
 

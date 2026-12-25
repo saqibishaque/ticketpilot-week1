@@ -12,7 +12,7 @@ Normally, an LLM can only reply with text predicted from its training data. It c
 With **tool calling (function calling)**:
 1. You send the user's question **plus JSON schemas** describing your Python functions (`name`, `description`, `parameters`).
 2. Instead of answering directly, the LLM pauses and emits a structured **tool-call request** (e.g., `lookup_order_status({"order_id": "A123"})`).
-3. Your Python glue code reads the function name and arguments, **executes the real Python function locally**, and sends the returned dictionary back as a `role="tool"` message.
+3. Your Python glue code reads the function name and arguments, **executes the real Python function locally**, and sends the returned dictionary back (`role="user"` `function_response` part for Gemini, `role="tool"` for Groq).
 4. The LLM reads that grounded data — and either **chains another tool call** or writes a **final, accurate natural-language answer**.
 
 ```mermaid
@@ -22,6 +22,19 @@ flowchart LR
     P -->|"2. Real DB Result (role='tool')"| L2["LLM Final Turn"]
     L2 -->|"3. Tool-Grounded Answer"| A["Final Response\n'In Transit via FedEx'"]
 ```
+
+---
+
+## Live Demo Screenshots
+
+### 1. Known Order Lookup (`A123` — Single Tool Call)
+![TicketPilot live known order lookup A123](screenshots/01_known_order_a123.png)
+
+### 2. Unknown Order (`Z999` — Honest Not-Found, Zero Hallucination)
+![TicketPilot live unknown order Z999](screenshots/02_unknown_order_z999.png)
+
+### 3. Stretch Goal: Multi-Step Tool Chaining (`lookup_customer` → `lookup_order_status`)
+![TicketPilot live multi-tool chaining](screenshots/03_multi_tool_chaining.png)
 
 ---
 

@@ -278,15 +278,15 @@ class TestAgentLoop(unittest.TestCase):
         ), mock.patch.dict(
             "os.environ", {"GEMINI_API_KEY": "test-fake-key-for-unit-test"}
         ):
-            res = agent._run_gemini_loop("Status of A123?", model="gemini-2.5-flash")
+            res = agent._run_gemini_loop("Status of A123?", model="gemini-3.5-flash-lite")
 
         self.assertEqual(res["mode"], "live")
         self.assertEqual(res["provider"], "gemini")
         self.assertIn("In Transit", res["final_answer"])
-        # Second call must include a role="tool" Content with the real Python tool result
+        # Second call must include a role="user" Content with function_response containing real Python tool output
         second_turn_contents = captured_contents[1]
         tool_content = second_turn_contents[-1]
-        self.assertEqual(tool_content.role, "tool")
+        self.assertEqual(tool_content.role, "user")
         fr = tool_content.parts[0]["function_response"]
         self.assertEqual(fr["name"], "lookup_order_status")
         self.assertEqual(fr["response"]["status"], "In Transit")

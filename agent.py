@@ -116,7 +116,7 @@ def detect_provider(preferred: str | None = None) -> tuple[str, str]:
             provider = "gemini"
 
     if provider == "gemini":
-        return "gemini", os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+        return "gemini", os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
     if provider == "groq":
         return "groq", os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile")
     raise ValueError(f"Unsupported LLM_PROVIDER '{provider}'. Use 'gemini' or 'groq'.")
@@ -226,8 +226,9 @@ def _run_gemini_loop(
                     part_kwargs["id"] = fc_id
                 response_parts.append(types.Part.from_function_response(**part_kwargs))
 
-            # Append tool output back to conversation with role="tool"
-            contents.append(types.Content(role="tool", parts=response_parts))
+            # Append tool output back to conversation.
+            # Gemini's GenerateContent API requires role="user" for function_response parts.
+            contents.append(types.Content(role="user", parts=response_parts))
 
             steps.append(
                 {
@@ -651,7 +652,7 @@ def render_result(result: dict[str, Any], *, full_raw: bool = False) -> None:
                 console.print(
                     Panel(
                         table,
-                        title=f"[magenta]Python Tool Execution → Sending Role='tool' Back to LLM[/magenta]",
+                        title="[magenta]Python Tool Execution → Sending Tool Result Back to LLM[/magenta]",
                         border_style="magenta",
                     )
                 )
