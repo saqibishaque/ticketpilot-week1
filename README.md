@@ -1,54 +1,103 @@
-# TicketPilot — Support Ticket Triage Agent (Week 1)
+# TicketPilot — Multi-Tool Support Ticket Triage Agent (Week 2)
 
-**Week 1 milestone for the SkillMe Remote AI Engineer Internship.**  
-TicketPilot demonstrates a complete, manual **LLM tool-calling loop** from scratch: instead of guessing answers, the model chooses to call real Python functions backed by structured JSON tool schemas, inspects the tool output, and produces a grounded response.
+TicketPilot evolves Week 1's single lookup call into a **multi-round support ticket triage agent**. For every incoming ticket in `tickets.json`, the LLM reads the ticket, classifies it, decides which combination of tools to call to gather real context, checks refund eligibility or escalates high-risk tickets to a human, and produces a structured category + drafted reply — guarded by a **5-round safety cap**.
 
 ---
 
-## What Is a Tool Call?
+## Multi-Round Tool-Calling Loop
 
-Normally, an LLM can only reply with text predicted from its training data. It cannot check a live database or verify whether order `A123` is actually delivered.
-
-With **tool calling (function calling)**:
-1. You send the user's question **plus JSON schemas** describing your Python functions (`name`, `description`, `parameters`).
-2. Instead of answering directly, the LLM pauses and emits a structured **tool-call request** (e.g., `lookup_order_status({"order_id": "A123"})`).
-3. Your Python glue code reads the function name and arguments, **executes the real Python function locally**, and sends the returned dictionary back (`role="user"` `function_response` part for Gemini, `role="tool"` for Groq).
-4. The LLM reads that grounded data — and either **chains another tool call** or writes a **final, accurate natural-language answer**.
+Unlike a single-turn function call, TicketPilot runs a loop that keeps sending tool results back to the model until it returns a final non-tool-call JSON message (or hits `max_steps = 5` and logs a `WARNING`):
 
 ```mermaid
-flowchart LR
-    U["User Ticket\n'What's the status of A123?'"] --> L1["LLM + Tool Schemas"]
-    L1 -->|"1. Tool Call Request (JSON)"| P["Python Glue Code\nlookup_order_status('A123')"]
-    P -->|"2. Real DB Result (role='tool')"| L2["LLM Final Turn"]
-    L2 -->|"3. Tool-Grounded Answer"| A["Final Response\n'In Transit via FedEx'"]
+flowchart TD
+    T["Support Ticket\n(id, subject, body, email, order_id)"] --> L["LLM Call (Round r of 5)"]
+    L --> D{"Requested tool call(s)?"}
+    D -->|"Yes"| E["Execute Python Tool(s)\n& log args + JSON result"]
+    E --> C{"r < max_steps (5)?"}
+    C -->|"Yes"| L
+    C -->|"No (Safety Cap Hit)"| W["Log WARNING & flag\nfor human review"]
+    D -->|"No (Final Message)"| O["Structured Output:\ncategory, summary, draft_reply"]
 ```
 
 ---
 
-## Live Demo Screenshots
+## Registered Toolset (5 Tools)
 
-### 1. Known Order Lookup (`A123` — Single Tool Call)
-![TicketPilot live known order lookup A123](screenshots/01_known_order_a123.png)
+All tool schemas are defined once in [tools.py](tools.py) and converted automatically for both **Google Gemini** (`google-genai`) and **Groq** (`groq`):
 
-### 2. Unknown Order (`Z999` — Honest Not-Found, Zero Hallucination)
-![TicketPilot live unknown order Z999](screenshots/02_unknown_order_z999.png)
-
-### 3. Stretch Goal: Multi-Step Tool Chaining (`lookup_customer` → `lookup_order_status`)
-![TicketPilot live multi-tool chaining](screenshots/03_multi_tool_chaining.png)
+| Tool | Purpose |
+| :--- | :--- |
+| `classify_ticket_category(text)` | Keyword-rule classifier returning `billing`, `shipping`, `bug`, or `other` plus matched keywords and confidence. |
+| `lookup_order_status(order_id)` | Looks up shipping status, carrier, tracking number, ETA, item, and latest update across 8 mock orders (`A123`–`H905`). |
+| `lookup_customer(email)` | Looks up customer profile, tier (`Standard`, `Pro`, `Enterprise`), open tickets, and associated order IDs. |
+| `check_refund_eligibility(order_id)` | Evaluates refund policy rules: 30-day window, already-refunded cancelled orders, and final-sale custom items. |
+| `escalate_to_human(reason, ticket_id, priority)` | *(Stretch goal)* Logs risky, legal/chargeback, or exception tickets to a human review queue (`ESC-001`, etc.) and tracks escalation rate. |
 
 ---
 
-## Features Built in Week 1
+## Dataset (`tickets.json`)
 
-- **Provider flexibility (free tier):** Works with **Google Gemini API** (`google-genai` SDK, default) **or Groq API** (`groq` SDK).
-- **Explicit JSON tool schemas (`tools.py`):**
-  - `lookup_order_status(order_id: str) -> dict` (6 realistic sample orders: `A123`–`F880`)
-  - **Stretch Goal included:** `lookup_customer(email: str) -> dict` (4 sample customers) for multi-step tool chaining (`lookup_customer` → `lookup_order_status`).
-- **Transparent CLI (`agent.py`):** Prints the **raw API response** showing the tool-call step clearly, the executed Python function & JSON result, and the final grounded answer using Rich panels.
-- **Anti-hallucination handling:** Unknown order IDs (like `Z999`) return `{"found": false, "status": "not found"}` and the model reports that honestly.
-- **LinkedIn-ready Web Demo (`web_app.py`):** Zero-extra-dependency local dashboard visualizing the entire 4-step pipeline live (perfect for a 30–60s video or screenshots).
-- **Secret hygiene:** `.gitignore` ignores `.env` from commit #1; only `.env.example` is tracked.
-- **Automated unit & glue-code tests (`tests/test_agent.py`).**
+Contains **14 structured support tickets** (`TKT-001` through `TKT-014`) spanning:
+- Shipping tracking & ETA lookups (`TKT-001`, `TKT-010`, `TKT-013`)
+- Eligible returns & pre-shipment cancellations (`TKT-002`, `TKT-003`)
+- Delayed order requiring both status + refund check (`TKT-004`)
+- Already-refunded cancelled order & expired 30-day window (`TKT-005`, `TKT-006`)
+- Damaged final-sale custom item requiring human escalation (`TKT-007`)
+- Unknown order `Z999` anti-hallucination check (`TKT-008`)
+- Duplicate charge + chargeback threat (`TKT-011`)
+- Website/app bugs — including a multi-topic invoice crash (`TKT-009`, `TKT-012`)
+- Non-order partnership inquiry mentioning `"discount"` (`TKT-014`)
+
+---
+
+## Live Evaluation & Prompt Tuning (Before vs. After)
+
+Both runs executed live against **`gemini-3.5-flash-lite`** via `python agent.py --batch`:
+
+| Metric | Baseline (v1 Prompt) | Tuned (v2 Prompt + Tool Description) |
+| :--- | :---: | :---: |
+| Expected Category Match | `11 / 14` (79%) | **`14 / 14` (100%)** |
+| Multi-Tool Tickets (2+ tools) | `14 / 14` | **`12 / 14`** (stopped unnecessary lookups on pure bugs) |
+| Escalations (`escalate_to_human`) | `4 / 14` (29%) | **`2 / 14` (14%)** (`TKT-007`, `TKT-011`) |
+| Safety Cap Hits | `0` | `0` |
+
+### Key Issues Found & Fixed
+1. **Wrong category on refund/cancel tickets (`TKT-002`, `TKT-003`, `TKT-007`):** In v1, the model overrode `classify_ticket_category`'s `billing` result and labeled them `shipping`. Adding an explicit category rubric in `SYSTEM_PROMPT` and clarifying `classify_ticket_category`'s description fixed all three.
+2. **Over-claiming actions (`TKT-003`):** v1 wrote *"I've processed that cancellation and refund for you today."* Because TicketPilot's tools are read-only checks, v2 enforces stating eligibility and flagging the team to process the cancellation.
+3. **Unnecessary tool call on pure bug (`TKT-012`):** v1 called `lookup_customer` + `lookup_order_status("E512")` for a Safari checkout freeze. v2 skips unrelated order lookups on pure bug reports (1 round total).
+
+Reports are saved in [reports/baseline_run.json](reports/baseline_run.json) and [reports/latest_run.json](reports/latest_run.json).
+
+---
+
+## Safety Cap Verification
+
+Run `python agent.py --safety-test` to verify the loop guard (`max_steps = 5`):
+1. Runs a deliberately confusing multi-check ticket (`TKT-LOOP`) against the live model.
+2. Runs a deterministic forced-loop probe that keeps requesting `classify_ticket_category`, confirming the loop **stops at round `5 / 5`** and logs:
+   ```text
+   [WARNING] ticketpilot: [TKT-LOOP] Safety cap reached after 5 tool-call rounds without a final non-tool-call message. Stopping loop to prevent infinite execution.
+   ```
+
+Saved report: [reports/safety_test.json](reports/safety_test.json).
+
+---
+
+## Web Dashboard (Dribbble-Inspired Theme)
+
+`web_app.py` serves a zero-extra-dependency light SaaS support desk UI styled after **KL-Webmedia's *FREE - UI Widgets & Components (Smart Design System)*** (`dribbble.com/shots/15249109-FREE-UI-Widgets-Components`), featuring:
+- Left vertical sidebar with live category & escalation counters
+- Ticket queue cards with avatars, order chips, tool counts, and inline `Triage` / `Re-triage` actions
+- Side-by-side drafted reply card & full multi-round tool-call trace timeline
+- **Test Custom Ticket**, **Safety Cap Test**, and **Toolset & DB** views
+
+---
+
+## Demo Screenshots (Week 2)
+
+| Queue & Urgent Escalation (`TKT-011`) | Fixed Category & Tool Trace (`TKT-003`) | Safety Cap Verification (`5 / 5`) |
+| :---: | :---: | :---: |
+| ![Queue & TKT-011](screenshots/w2_01_triage_queue_tkt011.png) | ![TKT-003 trace](screenshots/w2_02_tkt003_trace.png) | ![Safety cap verified](screenshots/w2_03_safety_cap_verified.png) |
 
 ---
 
@@ -56,17 +105,15 @@ flowchart LR
 
 ```text
 ticketpilot-week1/
-├── .gitignore          # Blocks .env and caches from Git
-├── .env.example        # Safe template for your free API key
-├── requirements.txt    # google-genai, groq, python-dotenv, rich
-├── tools.py            # Python tool functions, mock DB, and JSON schemas
-├── agent.py            # Core manual tool-calling CLI (Gemini + Groq)
-├── web_app.py          # Lightweight local web server for visual demos
-├── static/
-│   └── index.html      # Dark-mode interactive trace dashboard
-├── tests/
-│   └── test_agent.py   # Tests for tools, schemas, and both provider loops
-├── LINKEDIN_KIT.md     # Copy-paste LinkedIn post, video script, checklist
+├── .env.example          # Safe template for Gemini or Groq API key
+├── tickets.json          # 14 structured sample support tickets
+├── tools.py              # 5 Python tools, mock orders/customers DB, JSON schemas
+├── agent.py              # Multi-round loop, logging, safety cap, retry/backoff, CLI
+├── web_app.py            # Local HTTP server + JSON API for the dashboard
+├── static/index.html     # Smart Design System-inspired triage dashboard
+├── reports/              # Saved live baseline, tuned v2, and safety-cap JSON runs
+├── tests/test_agent.py   # 11 unit & glue-code tests (no API key required)
+├── LINKEDIN_KIT.md       # Clean showcase post caption + demo script
 └── README.md
 ```
 
@@ -74,87 +121,24 @@ ticketpilot-week1/
 
 ## Quick Start
 
-### 1. Install dependencies
 ```bash
-python -m venv .venv
-# Windows PowerShell:
-.\.venv\Scripts\Activate.ps1
-# macOS / Linux:
-# source .venv/bin/activate
-
+# 1. Install dependencies
 pip install -r requirements.txt
-```
 
-### 2. Add your free API key
-Copy `.env.example` to `.env`:
-```bash
-# Windows PowerShell:
+# 2. Configure .env (never commit .env)
 Copy-Item .env.example .env
-# macOS / Linux:
-# cp .env.example .env
-```
-Open `.env` and paste **one** free key:
-- **Google Gemini (Recommended):** Get a free key at https://aistudio.google.com/apikey and set `GEMINI_API_KEY=...`
-- **Groq:** Get a free key at https://console.groq.com/keys, set `LLM_PROVIDER=groq` and `GROQ_API_KEY=...`
+# Add GEMINI_API_KEY (or GROQ_API_KEY + LLM_PROVIDER=groq)
 
-> `.env` is already listed in `.gitignore` so your API key is never committed.
+# 3. Run full 14-ticket live batch triage
+python agent.py --batch --save-report reports/latest_run.json
 
-### 3. Run the CLI Agent
-```bash
-# Run all 3 showcase scenarios (known order, unknown order, multi-tool chain)
-python agent.py --demo
+# 4. Verify runaway-loop safety cap
+python agent.py --safety-test
 
-# Ask a single question
-python agent.py "What's the status of order A123?"
-
-# Start interactive chat
-python agent.py --interactive
-
-# Optional: switch provider on the fly
-python agent.py --provider groq --demo
-
-# Offline preview (no API key yet — clearly labeled simulated LLM decisions)
-python agent.py --mock --demo
-```
-
-### 4. Launch the Visual Web Demo (Great for LinkedIn!)
-```bash
+# 5. Launch the visual dashboard
 python web_app.py
-```
-Open `http://127.0.0.1:8080` in your browser. Click any scenario chip to watch:
-1. Prompt + Tool Schemas
-2. Raw LLM Tool-Call JSON Response
-3. Python Function Execution (`role="tool"`)
-4. Final Tool-Grounded Answer
+# Open http://127.0.0.1:8080
 
-### 5. Run Tests
-```bash
+# 6. Run automated unit tests (offline)
 python -m unittest discover -s tests -v
 ```
-
----
-
-## Sample Test Data
-
-| Order ID | Item | Status | Customer Email |
-| :--- | :--- | :--- | :--- |
-| `A123` | Wireless Noise-Canceling Headphones | In Transit | `priya.sharma@example.com` |
-| `B456` | Ergonomic Mechanical Keyboard | Delivered | `daniel.okafor@example.com` |
-| `C789` | USB-C 10-in-1 Docking Station | Processing | `sofia.mendez@example.com` |
-| `D204` | 4K Webcam with Ring Light | Delayed | `priya.sharma@example.com` |
-| `E512` | Adjustable Aluminum Laptop Stand | Cancelled | `liam.chen@example.com` |
-| `F880` | Smart Desk Lamp (Warm/Cool LED) | Out for Delivery | `daniel.okafor@example.com` |
-
----
-
-## Security Verification
-Before pushing to GitHub, confirm `.env` is ignored and untracked:
-```bash
-git status
-git ls-files .env   # should print nothing
-```
-
----
-
-Built with Python, `google-genai`, `groq`, `python-dotenv`, and `rich`.  
-*SkillMe Remote AI Engineer Internship — Week 1.*

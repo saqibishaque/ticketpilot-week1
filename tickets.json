@@ -1,0 +1,114 @@
+[
+  {
+    "id": "TKT-001",
+    "subject": "Where is my headphone order?",
+    "body": "Hi, I ordered wireless noise-canceling headphones last week and haven't checked tracking in a few days. Can you give me the latest shipping update and ETA for order A123?",
+    "customer_email": "priya.sharma@example.com",
+    "order_id": "A123",
+    "expected_category": "shipping"
+  },
+  {
+    "id": "TKT-002",
+    "subject": "Want to return my keyboard for a refund",
+    "body": "Hello! My ergonomic mechanical keyboard (order B456) arrived fine, but the switches feel heavier than I expected. Am I still eligible for a refund and how do I start the return?",
+    "customer_email": "daniel.okafor@example.com",
+    "order_id": "B456",
+    "expected_category": "billing"
+  },
+  {
+    "id": "TKT-003",
+    "subject": "Cancel order C789 before it ships",
+    "body": "I accidentally ordered the wrong docking station model. Since order C789 is still processing, can you confirm whether I can cancel it right away and get a full refund?",
+    "customer_email": "sofia.mendez@example.com",
+    "order_id": "C789",
+    "expected_category": "billing"
+  },
+  {
+    "id": "TKT-004",
+    "subject": "Webcam order D204 is delayed — refund or reship?",
+    "body": "My 4K webcam order D204 has been delayed for days and I need it for client calls next week. What is the current shipping status, and am I eligible for a full refund if it misses my deadline?",
+    "customer_email": "priya.sharma@example.com",
+    "order_id": "D204",
+    "expected_category": "shipping"
+  },
+  {
+    "id": "TKT-005",
+    "subject": "Did my refund for cancelled order E512 go through?",
+    "body": "I cancelled order E512 last week, and I still don't see the money back on my card. Can you check the order status and confirm if a refund was already issued?",
+    "customer_email": "liam.chen@example.com",
+    "order_id": "E512",
+    "expected_category": "billing"
+  },
+  {
+    "id": "TKT-006",
+    "subject": "Refund request for studio monitor speakers",
+    "body": "I bought the studio monitor speakers under order G310 back in November. One speaker hums softly and I'd prefer a full refund instead of troubleshooting. Am I eligible for a refund?",
+    "customer_email": "maya.lin@example.com",
+    "order_id": "G310",
+    "expected_category": "billing"
+  },
+  {
+    "id": "TKT-007",
+    "subject": "Custom desk mat arrived with smudged engraving",
+    "body": "My custom engraved desk mat (order H905) just arrived, but the engraving is badly smudged and tilted. I know custom items say final sale, so I want a refund or replacement.",
+    "customer_email": "omar.hassan@example.com",
+    "order_id": "H905",
+    "expected_category": "billing"
+  },
+  {
+    "id": "TKT-008",
+    "subject": "Unknown order number Z999 never arrived",
+    "body": "Hi, I'm trying to track order Z999 which I think I bought during a flash sale, and I also want to know if it's eligible for a refund since it never showed up.",
+    "customer_email": "alex.rivera@example.com",
+    "order_id": "Z999",
+    "expected_category": "shipping"
+  },
+  {
+    "id": "TKT-009",
+    "subject": "Web app crashes when I open my PDF invoice",
+    "body": "Every time I click 'Download Invoice' in my account dashboard, the page throws a 500 error and crashes. I'm using Chrome on Windows 11. Please fix this bug so I can download my receipt for taxes.",
+    "customer_email": "sofia.mendez@example.com",
+    "order_id": null,
+    "expected_category": "bug"
+  },
+  {
+    "id": "TKT-010",
+    "subject": "Check on all my open orders",
+    "body": "Hey support team, I lost track of which package is arriving first. Can you look up my account and check the shipping status of all my current orders?",
+    "customer_email": "priya.sharma@example.com",
+    "order_id": null,
+    "expected_category": "shipping"
+  },
+  {
+    "id": "TKT-011",
+    "subject": "Charged twice on my statement — filing a chargeback tomorrow",
+    "body": "I just saw a duplicate charge of $149.99 on my credit card for order A123! If this isn't refunded immediately, I'm filing a chargeback with my bank tomorrow morning and escalating this publicly.",
+    "customer_email": "priya.sharma@example.com",
+    "order_id": "A123",
+    "expected_category": "billing"
+  },
+  {
+    "id": "TKT-012",
+    "subject": "Checkout button freezes on Safari",
+    "body": "Whenever I tap the checkout button on iPhone Safari, the screen freezes completely and never moves to the payment step. I've tried clearing cookies twice.",
+    "customer_email": "liam.chen@example.com",
+    "order_id": null,
+    "expected_category": "bug"
+  },
+  {
+    "id": "TKT-013",
+    "subject": "Desk lamp delivery ETA today?",
+    "body": "Quick question — my smart desk lamp (order F880) says it's coming today. Do you know what carrier has it and roughly what time it should arrive?",
+    "customer_email": "daniel.okafor@example.com",
+    "order_id": "F880",
+    "expected_category": "shipping"
+  },
+  {
+    "id": "TKT-014",
+    "subject": "Partnership inquiry & bulk campus discount",
+    "body": "Hi! I run our university's hardware makerspace and we're interested in partnering with you for workshops and maybe sponsoring student kits next semester. Who should I talk to?",
+    "customer_email": "dean.patel@university.edu",
+    "order_id": null,
+    "expected_category": "other"
+  }
+]

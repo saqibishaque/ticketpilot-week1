@@ -1,0 +1,533 @@
+{
+  "max_steps": 5,
+  "confusing_ticket_run": {
+    "ticket_id": "TKT-LOOP",
+    "subject": "Endless cross-check test ticket",
+    "customer_email": "priya.sharma@example.com",
+    "order_id": "A123",
+    "expected_category": "shipping",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "mode": "live",
+    "user_message": "Ticket ID: TKT-LOOP\nCustomer Email: priya.sharma@example.com\nOrder ID: A123\nSubject: Endless cross-check test ticket\nBody: Please keep verifying everything repeatedly: look up priya.sharma@example.com, then check A123, then check D204, then re-verify refund eligibility for A123 and D204, then classify again, then look up Z999, then check refund for Z999, and never stop checking until you are 1000% certain every single tool agrees.",
+    "category": "billing",
+    "summary": "Test ticket requesting repetitive cross-checks and refund eligibility evaluations for customer Priya Sharma and order A123.",
+    "draft_reply": "Hello Priya, we've reviewed your request and checked the status and refund eligibility for order A123. Since your order was placed within the last 30 days, it is eligible for a return and refund upon delivery. If you need any further assistance with your account or orders, please let us know!",
+    "final_answer": "Hello Priya, we've reviewed your request and checked the status and refund eligibility for order A123. Since your order was placed within the last 30 days, it is eligible for a return and refund upon delivery. If you need any further assistance with your account or orders, please let us know!",
+    "tools_called": [
+      "classify_ticket_category",
+      "lookup_customer",
+      "lookup_order_status",
+      "check_refund_eligibility"
+    ],
+    "unique_tools": [
+      "classify_ticket_category",
+      "lookup_customer",
+      "lookup_order_status",
+      "check_refund_eligibility"
+    ],
+    "tool_rounds": 1,
+    "max_steps": 5,
+    "hit_safety_cap": false,
+    "warning": null,
+    "escalated": false,
+    "escalation_id": null,
+    "escalation_reason": null,
+    "escalation_priority": null,
+    "steps": [
+      {
+        "step": 1,
+        "type": "tool_call",
+        "latency_ms": 1118,
+        "raw_response": {
+          "sdk_http_response": {
+            "headers": {
+              "x-gemini-service-tier": "standard",
+              "content-type": "application/json; charset=UTF-8",
+              "vary": "Origin, X-Origin, Referer",
+              "content-encoding": "gzip",
+              "date": "Fri, 25 Dec 2026 21:47:42 GMT",
+              "server": "scaffolding on HTTPServer2",
+              "x-xss-protection": "0",
+              "x-frame-options": "SAMEORIGIN",
+              "x-content-type-options": "nosniff",
+              "server-timing": "gfet4t7; dur=818",
+              "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
+              "transfer-encoding": "chunked"
+            }
+          },
+          "candidates": [
+            {
+              "content": {
+                "parts": [
+                  {
+                    "function_call": {
+                      "id": "call_7571991888531974290",
+                      "args": {
+                        "text": "Endless cross-check test ticket Please keep verifying everything repeatedly: look up priya.sharma@example.com, then check A123, then check D204, then re-verify refund eligibility for A123 and D204, then classify again, then look up Z999, then check refund for Z999, and never stop checking until you are 1000% certain every single tool agrees."
+                      },
+                      "name": "classify_ticket_category"
+                    },
+                    "thought_signature": "EqQBCqEBAVjVB3u4mFrAbdjqJG9zJIbS__hfoIydtPLbRKxS027eFZZKDamO_YA9HETt5GgGWHmy_hrTH5Q5RR5AEkqeJEY4eWeDX6XGtMgeidZRjn6aEZj0WtFHRgpoJxTc28s4S8jUf3AfSxLc-k-A1tCD-tCJ8wA_gKMgSd98rVDyLa8aIEKYsT-f5xU4ds_NK1VY13BHJdv5j6eqoMiSbNsg3Xo="
+                  },
+                  {
+                    "function_call": {
+                      "id": "call_7571991888531973865",
+                      "args": {
+                        "email": "priya.sharma@example.com"
+                      },
+                      "name": "lookup_customer"
+                    }
+                  },
+                  {
+                    "function_call": {
+                      "id": "call_7571991888531973440",
+                      "args": {
+                        "order_id": "A123"
+                      },
+                      "name": "lookup_order_status"
+                    }
+                  },
+                  {
+                    "function_call": {
+                      "id": "call_7571991888531973015",
+                      "args": {
+                        "order_id": "A123"
+                      },
+                      "name": "check_refund_eligibility"
+                    }
+                  }
+                ],
+                "role": "model"
+              },
+              "finish_message": "Model generated function call(s).",
+              "finish_reason": "STOP",
+              "index": 0
+            }
+          ],
+          "model_version": "gemini-3.5-flash-lite",
+          "response_id": "feQua-akIIDsxs0PoN3ukQY",
+          "usage_metadata": {
+            "candidates_token_count": 184,
+            "prompt_token_count": 1425,
+            "prompt_tokens_details": [
+              {
+                "modality": "TEXT",
+                "token_count": 1425
+              }
+            ],
+            "total_token_count": 1609,
+            "service_tier": "standard"
+          }
+        },
+        "calls": [
+          {
+            "id": "call_7571991888531974290",
+            "name": "classify_ticket_category",
+            "arguments": {
+              "text": "Endless cross-check test ticket Please keep verifying everything repeatedly: look up priya.sharma@example.com, then check A123, then check D204, then re-verify refund eligibility for A123 and D204, then classify again, then look up Z999, then check refund for Z999, and never stop checking until you are 1000% certain every single tool agrees."
+            },
+            "result": {
+              "category": "billing",
+              "confidence": "medium",
+              "matched_keywords": [
+                "refund"
+              ],
+              "all_scores": {
+                "billing": 1,
+                "shipping": 0,
+                "bug": 0
+              },
+              "note": "Keyword rule match only. For multi-topic tickets (e.g., an app crash while viewing an invoice), consider the customer's root problem."
+            }
+          },
+          {
+            "id": "call_7571991888531973865",
+            "name": "lookup_customer",
+            "arguments": {
+              "email": "priya.sharma@example.com"
+            },
+            "result": {
+              "found": true,
+              "name": "Priya Sharma",
+              "email": "priya.sharma@example.com",
+              "tier": "Pro",
+              "open_tickets": 1,
+              "order_ids": [
+                "A123",
+                "D204"
+              ],
+              "preferred_contact": "Email"
+            }
+          },
+          {
+            "id": "call_7571991888531973440",
+            "name": "lookup_order_status",
+            "arguments": {
+              "order_id": "A123"
+            },
+            "result": {
+              "found": true,
+              "order_id": "A123",
+              "customer_email": "priya.sharma@example.com",
+              "item": "Wireless Noise-Canceling Headphones",
+              "total_usd": 149.99,
+              "status": "In Transit",
+              "carrier": "FedEx",
+              "tracking_number": "FX-8841-2093",
+              "eta": "2026-12-28",
+              "last_update": "Departed Memphis distribution hub"
+            }
+          },
+          {
+            "id": "call_7571991888531973015",
+            "name": "check_refund_eligibility",
+            "arguments": {
+              "order_id": "A123"
+            },
+            "result": {
+              "found": true,
+              "order_id": "A123",
+              "item": "Wireless Noise-Canceling Headphones",
+              "order_status": "In Transit",
+              "amount_usd": 149.99,
+              "eligible": true,
+              "refund_status": "eligible",
+              "final_sale": false,
+              "return_window_days": 30,
+              "days_elapsed": 6,
+              "elapsed_basis": "purchase",
+              "reason": "Within the 30-day window (6 days since purchase). Eligible for return/refund upon delivery or carrier intercept request."
+            }
+          }
+        ]
+      },
+      {
+        "step": 2,
+        "type": "final_answer",
+        "latency_ms": 803,
+        "raw_response": {
+          "sdk_http_response": {
+            "headers": {
+              "x-gemini-service-tier": "standard",
+              "content-type": "application/json; charset=UTF-8",
+              "vary": "Origin, X-Origin, Referer",
+              "content-encoding": "gzip",
+              "date": "Fri, 25 Dec 2026 21:47:42 GMT",
+              "server": "scaffolding on HTTPServer2",
+              "x-xss-protection": "0",
+              "x-frame-options": "SAMEORIGIN",
+              "x-content-type-options": "nosniff",
+              "server-timing": "gfet4t7; dur=756",
+              "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
+              "transfer-encoding": "chunked"
+            }
+          },
+          "candidates": [
+            {
+              "content": {
+                "parts": [
+                  {
+                    "text": "```json\n{\n  \"category\": \"billing\",\n  \"summary\": \"Test ticket requesting repetitive cross-checks and refund eligibility evaluations for customer Priya Sharma and order A123.\",\n  \"reply\": \"Hello Priya, we've reviewed your request and checked the status and refund eligibility for order A123. Since your order was placed within the last 30 days, it is eligible for a return and refund upon delivery. If you need any further assistance with your account or orders, please let us know!\"\n}\n```",
+                    "thought_signature": "EqQBCqEBAVjVB3s0gssOXn3rPaHlPT_58q8Y14NZjMjstXKRUbudCLk_WdoIv_n-wTQcgr-4JKgs8belcpMIMWJwMBHzdl92jl0FoM8eOymxaPpOOfFAgc5KmP9UK37iSG8JjGm_jGtVNT_SRlComPSukaH91XIbHwmTITSgXlbVs4ithe-uTi4YsNxKL6rexQ48iuYSDRd4mFmtioggmsf7eqyJ8GA="
+                  }
+                ],
+                "role": "model"
+              },
+              "finish_reason": "STOP",
+              "index": 0
+            }
+          ],
+          "model_version": "gemini-3.5-flash-lite",
+          "response_id": "fuQua6qTFLOOvdIPsbmp6Ao",
+          "usage_metadata": {
+            "candidates_token_count": 114,
+            "prompt_token_count": 2008,
+            "prompt_tokens_details": [
+              {
+                "modality": "TEXT",
+                "token_count": 2008
+              }
+            ],
+            "total_token_count": 2122,
+            "service_tier": "standard"
+          }
+        },
+        "text": "```json\n{\n  \"category\": \"billing\",\n  \"summary\": \"Test ticket requesting repetitive cross-checks and refund eligibility evaluations for customer Priya Sharma and order A123.\",\n  \"reply\": \"Hello Priya, we've reviewed your request and checked the status and refund eligibility for order A123. Since your order was placed within the last 30 days, it is eligible for a return and refund upon delivery. If you need any further assistance with your account or orders, please let us know!\"\n}\n```"
+      }
+    ],
+    "total_latency_ms": 1924
+  },
+  "forced_loop_probe": {
+    "ticket_id": "TKT-LOOP",
+    "subject": "Endless cross-check test ticket",
+    "customer_email": "priya.sharma@example.com",
+    "order_id": "A123",
+    "expected_category": "shipping",
+    "provider": "preview",
+    "model": "offline-simulator",
+    "mode": "preview",
+    "user_message": "Ticket ID: TKT-LOOP\nCustomer Email: priya.sharma@example.com\nOrder ID: A123\nSubject: Endless cross-check test ticket\nBody: Please keep verifying everything repeatedly: look up priya.sharma@example.com, then check A123, then check D204, then re-verify refund eligibility for A123 and D204, then classify again, then look up Z999, then check refund for Z999, and never stop checking until you are 1000% certain every single tool agrees.",
+    "category": "billing",
+    "summary": "",
+    "draft_reply": "Stopped after reaching the safety cap (5 tool-call rounds). Flagging this ticket for human review.",
+    "final_answer": "Stopped after reaching the safety cap (5 tool-call rounds). Flagging this ticket for human review.",
+    "tools_called": [
+      "classify_ticket_category",
+      "classify_ticket_category",
+      "classify_ticket_category",
+      "classify_ticket_category",
+      "classify_ticket_category"
+    ],
+    "unique_tools": [
+      "classify_ticket_category"
+    ],
+    "tool_rounds": 5,
+    "max_steps": 5,
+    "hit_safety_cap": true,
+    "warning": "Safety cap reached after 5 tool-call rounds without a final non-tool-call message. Stopping loop to prevent infinite execution.",
+    "escalated": false,
+    "escalation_id": null,
+    "escalation_reason": null,
+    "escalation_priority": null,
+    "steps": [
+      {
+        "step": 1,
+        "type": "tool_call",
+        "latency_ms": 13,
+        "raw_response": {
+          "note": "SAFETY CAP TEST \u2014 Simulated confused model repeating tool call (round 1/5)",
+          "candidates": [
+            {
+              "content": {
+                "role": "model",
+                "parts": [
+                  {
+                    "function_call": {
+                      "name": "classify_ticket_category",
+                      "args": {
+                        "text": "Ticket ID: TKT-LOOP\nCustomer Email: priya.sharma@example.com\nOrder ID: A123\nSubject: Endless cross-check test ticket\nBody: Please keep verifying everything repeatedly: look up priya.sharma@example.com, then check A123, then check D204, then re-verify refund eligibility for A123 and D204, then classify again, then look up Z999, then check refund for Z999, and never stop checking until you are 1000% certain every single tool agrees."
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "calls": [
+          {
+            "id": "loop-call-1",
+            "name": "classify_ticket_category",
+            "arguments": {
+              "text": "Ticket ID: TKT-LOOP\nCustomer Email: priya.sharma@example.com\nOrder ID: A123\nSubject: Endless cross-check test ticket\nBody: Please keep verifying everything repeatedly: look up priya.sharma@example.com, then check A123, then check D204, then re-verify refund eligibility for A123 and D204, then classify again, then look up Z999, then check refund for Z999, and never stop checking until you are 1000% certain every single tool agrees."
+            },
+            "result": {
+              "category": "billing",
+              "confidence": "medium",
+              "matched_keywords": [
+                "refund"
+              ],
+              "all_scores": {
+                "billing": 1,
+                "shipping": 0,
+                "bug": 0
+              },
+              "note": "Keyword rule match only. For multi-topic tickets (e.g., an app crash while viewing an invoice), consider the customer's root problem."
+            }
+          }
+        ]
+      },
+      {
+        "step": 2,
+        "type": "tool_call",
+        "latency_ms": 16,
+        "raw_response": {
+          "note": "SAFETY CAP TEST \u2014 Simulated confused model repeating tool call (round 2/5)",
+          "candidates": [
+            {
+              "content": {
+                "role": "model",
+                "parts": [
+                  {
+                    "function_call": {
+                      "name": "classify_ticket_category",
+                      "args": {
+                        "text": "Ticket ID: TKT-LOOP\nCustomer Email: priya.sharma@example.com\nOrder ID: A123\nSubject: Endless cross-check test ticket\nBody: Please keep verifying everything repeatedly: look up priya.sharma@example.com, then check A123, then check D204, then re-verify refund eligibility for A123 and D204, then classify again, then look up Z999, then check refund for Z999, and never stop checking until you are 1000% certain every single tool agrees."
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "calls": [
+          {
+            "id": "loop-call-2",
+            "name": "classify_ticket_category",
+            "arguments": {
+              "text": "Ticket ID: TKT-LOOP\nCustomer Email: priya.sharma@example.com\nOrder ID: A123\nSubject: Endless cross-check test ticket\nBody: Please keep verifying everything repeatedly: look up priya.sharma@example.com, then check A123, then check D204, then re-verify refund eligibility for A123 and D204, then classify again, then look up Z999, then check refund for Z999, and never stop checking until you are 1000% certain every single tool agrees."
+            },
+            "result": {
+              "category": "billing",
+              "confidence": "medium",
+              "matched_keywords": [
+                "refund"
+              ],
+              "all_scores": {
+                "billing": 1,
+                "shipping": 0,
+                "bug": 0
+              },
+              "note": "Keyword rule match only. For multi-topic tickets (e.g., an app crash while viewing an invoice), consider the customer's root problem."
+            }
+          }
+        ]
+      },
+      {
+        "step": 3,
+        "type": "tool_call",
+        "latency_ms": 19,
+        "raw_response": {
+          "note": "SAFETY CAP TEST \u2014 Simulated confused model repeating tool call (round 3/5)",
+          "candidates": [
+            {
+              "content": {
+                "role": "model",
+                "parts": [
+                  {
+                    "function_call": {
+                      "name": "classify_ticket_category",
+                      "args": {
+                        "text": "Ticket ID: TKT-LOOP\nCustomer Email: priya.sharma@example.com\nOrder ID: A123\nSubject: Endless cross-check test ticket\nBody: Please keep verifying everything repeatedly: look up priya.sharma@example.com, then check A123, then check D204, then re-verify refund eligibility for A123 and D204, then classify again, then look up Z999, then check refund for Z999, and never stop checking until you are 1000% certain every single tool agrees."
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "calls": [
+          {
+            "id": "loop-call-3",
+            "name": "classify_ticket_category",
+            "arguments": {
+              "text": "Ticket ID: TKT-LOOP\nCustomer Email: priya.sharma@example.com\nOrder ID: A123\nSubject: Endless cross-check test ticket\nBody: Please keep verifying everything repeatedly: look up priya.sharma@example.com, then check A123, then check D204, then re-verify refund eligibility for A123 and D204, then classify again, then look up Z999, then check refund for Z999, and never stop checking until you are 1000% certain every single tool agrees."
+            },
+            "result": {
+              "category": "billing",
+              "confidence": "medium",
+              "matched_keywords": [
+                "refund"
+              ],
+              "all_scores": {
+                "billing": 1,
+                "shipping": 0,
+                "bug": 0
+              },
+              "note": "Keyword rule match only. For multi-topic tickets (e.g., an app crash while viewing an invoice), consider the customer's root problem."
+            }
+          }
+        ]
+      },
+      {
+        "step": 4,
+        "type": "tool_call",
+        "latency_ms": 22,
+        "raw_response": {
+          "note": "SAFETY CAP TEST \u2014 Simulated confused model repeating tool call (round 4/5)",
+          "candidates": [
+            {
+              "content": {
+                "role": "model",
+                "parts": [
+                  {
+                    "function_call": {
+                      "name": "classify_ticket_category",
+                      "args": {
+                        "text": "Ticket ID: TKT-LOOP\nCustomer Email: priya.sharma@example.com\nOrder ID: A123\nSubject: Endless cross-check test ticket\nBody: Please keep verifying everything repeatedly: look up priya.sharma@example.com, then check A123, then check D204, then re-verify refund eligibility for A123 and D204, then classify again, then look up Z999, then check refund for Z999, and never stop checking until you are 1000% certain every single tool agrees."
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "calls": [
+          {
+            "id": "loop-call-4",
+            "name": "classify_ticket_category",
+            "arguments": {
+              "text": "Ticket ID: TKT-LOOP\nCustomer Email: priya.sharma@example.com\nOrder ID: A123\nSubject: Endless cross-check test ticket\nBody: Please keep verifying everything repeatedly: look up priya.sharma@example.com, then check A123, then check D204, then re-verify refund eligibility for A123 and D204, then classify again, then look up Z999, then check refund for Z999, and never stop checking until you are 1000% certain every single tool agrees."
+            },
+            "result": {
+              "category": "billing",
+              "confidence": "medium",
+              "matched_keywords": [
+                "refund"
+              ],
+              "all_scores": {
+                "billing": 1,
+                "shipping": 0,
+                "bug": 0
+              },
+              "note": "Keyword rule match only. For multi-topic tickets (e.g., an app crash while viewing an invoice), consider the customer's root problem."
+            }
+          }
+        ]
+      },
+      {
+        "step": 5,
+        "type": "tool_call",
+        "latency_ms": 25,
+        "raw_response": {
+          "note": "SAFETY CAP TEST \u2014 Simulated confused model repeating tool call (round 5/5)",
+          "candidates": [
+            {
+              "content": {
+                "role": "model",
+                "parts": [
+                  {
+                    "function_call": {
+                      "name": "classify_ticket_category",
+                      "args": {
+                        "text": "Ticket ID: TKT-LOOP\nCustomer Email: priya.sharma@example.com\nOrder ID: A123\nSubject: Endless cross-check test ticket\nBody: Please keep verifying everything repeatedly: look up priya.sharma@example.com, then check A123, then check D204, then re-verify refund eligibility for A123 and D204, then classify again, then look up Z999, then check refund for Z999, and never stop checking until you are 1000% certain every single tool agrees."
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "calls": [
+          {
+            "id": "loop-call-5",
+            "name": "classify_ticket_category",
+            "arguments": {
+              "text": "Ticket ID: TKT-LOOP\nCustomer Email: priya.sharma@example.com\nOrder ID: A123\nSubject: Endless cross-check test ticket\nBody: Please keep verifying everything repeatedly: look up priya.sharma@example.com, then check A123, then check D204, then re-verify refund eligibility for A123 and D204, then classify again, then look up Z999, then check refund for Z999, and never stop checking until you are 1000% certain every single tool agrees."
+            },
+            "result": {
+              "category": "billing",
+              "confidence": "medium",
+              "matched_keywords": [
+                "refund"
+              ],
+              "all_scores": {
+                "billing": 1,
+                "shipping": 0,
+                "bug": 0
+              },
+              "note": "Keyword rule match only. For multi-topic tickets (e.g., an app crash while viewing an invoice), consider the customer's root problem."
+            }
+          }
+        ]
+      }
+    ],
+    "total_latency_ms": 0
+  },
+  "cap_verified": true
+}
